@@ -39,8 +39,7 @@ export function getFileEndpoint(baseUrl: string, agent: AgentKind) {
 }
 
 export function buildWsUrl(baseUrl: string, jobId: string) {
-  const wsBase = toWebSocketBase(baseUrl);
-  return `${wsBase}/ws/news/${encodeURIComponent(jobId)}`;
+  return `${toWebSocketBase(baseUrl)}/ws/news/${encodeURIComponent(jobId)}`;
 }
 
 export async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
@@ -136,10 +135,7 @@ function ensureTrailingSlash(value: string) {
 
 function toWebSocketBase(apiBaseUrl: string) {
   const url = new URL(apiBaseUrl);
-  const preferSecure =
-    url.protocol === "https:" ||
-    (typeof window !== "undefined" && window.location.protocol === "https:");
-  url.protocol = preferSecure ? "wss:" : "ws:";
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   return url.toString().replace(/\/$/, "");
 }
 

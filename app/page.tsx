@@ -745,29 +745,13 @@ function extractSummaryText(payload: unknown): string | null {
 }
 
 function buildWsUrlFromEndpoint(baseUrl: string, endpointPath: string) {
-  const preferSecure = shouldUseSecureWebSocket(baseUrl);
-
   if (/^wss?:\/\//i.test(endpointPath)) {
-    const wsUrl = new URL(endpointPath);
-    wsUrl.protocol = preferSecure ? "wss:" : "ws:";
-    return wsUrl.toString();
+    return endpointPath;
   }
 
   const httpUrl = new URL(endpointPath, baseUrl);
-  httpUrl.protocol = preferSecure || httpUrl.protocol === "https:" ? "wss:" : "ws:";
+  httpUrl.protocol = httpUrl.protocol === "https:" ? "wss:" : "ws:";
   return httpUrl.toString();
-}
-
-function shouldUseSecureWebSocket(baseUrl: string) {
-  try {
-    if (new URL(baseUrl).protocol === "https:") {
-      return true;
-    }
-  } catch {
-    // Ignore malformed base URL; fallback to current page protocol.
-  }
-
-  return typeof window !== "undefined" && window.location.protocol === "https:";
 }
 
 function extractAudioSources(
